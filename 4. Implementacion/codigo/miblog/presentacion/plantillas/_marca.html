@@ -5,12 +5,13 @@
    sesión), se llama franja(True) y el nombre es el <h1>. #}
 {% macro franja(nombre_es_titulo=False) %}
 <header class="marca">
-  <span class="marca__simbolo" aria-hidden="true">#</span>
   <div>
+    {# El nombre se ve como "#MiBlog": la almohadilla va adentro del título, pegada al nombre.
+       Está oculta para los lectores de pantalla, que leen solo "MiBlog". #}
     {% if nombre_es_titulo %}
-    <h1 class="marca__nombre">MiBlog</h1>
+    <h1 class="marca__nombre"><span aria-hidden="true">#</span>MiBlog</h1>
     {% else %}
-    <p class="marca__nombre">MiBlog</p>
+    <p class="marca__nombre"><span aria-hidden="true">#</span>MiBlog</p>
     {% endif %}
     <p class="marca__lema">Red interna · Tablón corporativo</p>
   </div>

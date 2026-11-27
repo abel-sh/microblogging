@@ -16,7 +16,7 @@
       {% block barra %}
         {% if g.usuario %}
         <header class="barra">
-          <a class="barra__marca" href="/tablon">MiBlog</a>
+          <a class="barra__marca" href="/tablon"><span aria-hidden="true">#</span>MiBlog</a>
           <nav class="barra__menu">
             {% if g.usuario.url_foto %}
               <img class="avatar avatar--chico" src="{{ url_for('static', filename='fotos/' ~ g.usuario.url_foto) }}" alt="">
@@ -24,7 +24,9 @@
               <span class="avatar avatar--chico" aria-hidden="true"></span>
             {% endif %}
             <span class="barra__usuario">{{ g.usuario.nombre_completo }}</span>
-            <a class="barra__enlace" href="/usuarios/buscar">Buscar usuarios</a>
+            {# Pastilla con lupa. En celulares muy angostos solo queda la lupa; el texto sigue
+               ahí para los lectores de pantalla. #}
+            <a class="boton boton--realce boton--mediano boton--lupa" href="/usuarios/buscar"><span class="boton__texto">Buscar usuarios</span></a>
             <a class="boton boton--secundario boton--mediano" href="/sesion/cerrar">Cerrar sesión</a>
           </nav>
         </header>

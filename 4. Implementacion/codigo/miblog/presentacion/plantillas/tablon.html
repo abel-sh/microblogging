@@ -49,7 +49,11 @@
 {% endmacro %}
 
 {% block contenido %}
-<section class="seccion" aria-labelledby="titulo-tablon">
+{# El div.tablon reparte los dos tramos: uno debajo del otro en pantallas angostas y en
+   dos columnas (redactar a la izquierda, mensajes a la derecha) desde 960px. Es solo
+   presentación: el contenido y el orden de lectura no cambian. #}
+<div class="tablon">
+<section class="seccion seccion--redactor" aria-labelledby="titulo-tablon">
   <p class="sobretitulo">03 // Tablón</p>
   <h1 class="titulo" id="titulo-tablon">Tablón</h1>
 
@@ -73,7 +77,7 @@
   </form>
 </section>
 
-<section class="seccion" aria-label="Mensajes">
+<section class="seccion seccion--mensajes" aria-label="Mensajes">
   {# CU0009. elementos llega ordenado del más reciente al más antiguo. #}
   {% if not elementos %}
     {# ca 9.1: tablón vacío. #}
@@ -103,6 +107,7 @@
     </ul>
   {% endif %}
 </section>
+</div>
 {% endblock %}
 
 {% block scripts %}

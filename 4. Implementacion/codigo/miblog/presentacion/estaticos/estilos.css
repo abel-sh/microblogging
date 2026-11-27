@@ -17,6 +17,7 @@
      8. Tarjetas (mensajes y resultados de búsqueda)
      9. Avisos y estados vacíos
     10. Diálogos
+    11. Adaptación a pantallas (responsive)
    ========================================================================== */
 
 
@@ -81,6 +82,7 @@
   --color-sobre-tinta: #EDE9E0;  /* texto sobre un botón primario o la franja de marca */
   --color-sobre-tinta-suave: #A8A093;  /* texto secundario sobre la franja de marca */
   --color-velo: #C7C2B8;         /* fondo oscurecido detrás de un diálogo */
+  --color-realce: #D8D2C5;       /* botón de realce ("Buscar usuarios"): un tono más oscuro que la superficie */
 
   /* Tipografía (las familias vienen de la sección 0; el resto es respaldo) */
   --fuente-cuerpo: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -92,9 +94,8 @@
   --tam-cuerpo: 14px;
   --tam-boton-chico: 12.5px;
   --tam-boton-mediano: 13.5px;
-  --tam-marca: 18px;
-  --tam-simbolo: 56px;           /* el # de la franja de marca */
-  --tam-nombre-marca: 22px;
+  --tam-marca: 22px;                       /* "#MiBlog" de la barra */
+  --tam-nombre-marca: 32px;                /* "#MiBlog" de la franja de marca (celular y tablet) */
   --tam-titulo-dialogo: 19px;
   --tam-titulo: 24px;
   --interlineado: 1.5;
@@ -115,11 +116,19 @@
   --borde: 1px solid var(--color-borde);
   --sombra: none;                /* el diseño no usa sombras */
 
-  /* Anchos */
-  --ancho-pagina: 1080px;
-  --ancho-formulario: 380px;
-  --ancho-formulario-ancho: 460px;
-  --ancho-dialogo: 440px;
+  /* Anchos. El contenedor ya no es de 1080px fijos ni tiene tope: ocupa todo el ancho
+     de la ventana menos un margen chico. Lo que crece con la pantalla son los
+     formularios y la columna de redactar, para que no quede espacio vacío. */
+  --ancho-formulario: clamp(340px, 34vw, 640px);          /* inicio de sesión */
+  --ancho-formulario-ancho: clamp(440px, 56vw, 960px);    /* registro y búsqueda */
+  --ancho-dialogo: clamp(380px, 32vw, 520px);
+  --ancho-columna-redactor: clamp(340px, 24vw, 480px);   /* columna izquierda del tablón en pantallas anchas */
+  --alto-barra: 64px;   /* alto aproximado de la barra superior: el redactor llena el resto de la ventana */
+
+  /* Espaciado que se adapta a la pantalla: margen entre el borde de la ventana y el
+     contenedor, y relleno horizontal de las secciones del contenedor. */
+  --esp-pagina: clamp(6px, 0.8vw, 12px);
+  --esp-panel: clamp(12px, 1.6vw, 24px);
 
   /* Imágenes (SVG embebidos: no hace falta ningún archivo ni ninguna descarga) */
   --img-avatar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cdefs%3E%3Cpattern id='a' width='4' height='4' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='2' cy='2' r='1' fill='%231C1814'/%3E%3C/pattern%3E%3Cpattern id='b' width='2.2' height='2.2' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='1.1' cy='1.1' r='1' fill='%231C1814'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='44' height='44' fill='%23EDE9E0'/%3E%3Crect width='44' height='44' fill='url(%23a)'/%3E%3Cpath d='M22 6a7 7 0 100 14 7 7 0 000-14zM10 40c0-7 5-12 12-12s12 5 12 12' fill='url(%23b)'/%3E%3C/svg%3E");
@@ -137,6 +146,8 @@
 
 body {
   margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
   background: var(--color-fondo);
   color: var(--color-texto);
   font-family: var(--fuente-cuerpo);
@@ -181,41 +192,66 @@ a:hover {
 
 /* 3. Estructura de página --------------------------------------------------- */
 
+/* La página ocupa toda la altura de la ventana y el panel se estira hasta abajo:
+   así no queda una franja de fondo debajo del contenedor cuando el contenido es corto. */
 .pagina {
-  max-width: var(--ancho-pagina);
-  margin: 0 auto;
-  padding: var(--esp-9) var(--esp-7) 80px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: var(--esp-pagina);
 }
 
 /* El recuadro grande que contiene cada pantalla */
 .panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   background: var(--color-superficie);
   border: var(--borde);
   border-radius: var(--radio);
   box-shadow: var(--sombra);
   overflow: hidden;
+  overflow: clip;   /* recorta igual, pero no crea un contenedor de scroll: deja que funcione position: sticky */
+}
+
+.panel > * {
+  flex-shrink: 0;
 }
 
 /* Cuerpo de las pantallas con un solo contenido centrado:
    inicio de sesión, registro, confirmación de cierre de sesión. */
 .panel__cuerpo {
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: center;
-  gap: var(--esp-7);
-  padding: var(--esp-9) var(--esp-8);
+  justify-content: center;   /* el formulario queda centrado en la altura que sobra */
+  gap: var(--esp-5);
+  padding: var(--esp-6) var(--esp-panel);
 }
 
 /* Tramos del tablón y de la búsqueda (publicar, listado, resultados) */
 .seccion {
   display: flex;
   flex-direction: column;
-  gap: var(--esp-5);
-  padding: var(--esp-7) var(--esp-8);
+  gap: var(--esp-4);
+  padding: var(--esp-5) var(--esp-panel);
 }
 
 .seccion + .seccion {
   border-top: var(--borde);
+}
+
+/* Tablón: dos tramos (redactar y mensajes). En pantallas angostas van uno debajo del
+   otro; desde 960px van en dos columnas (ver sección 11). */
+.tablon {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
 }
 
 /* Barra superior (solo con sesión iniciada) */
@@ -224,8 +260,8 @@ a:hover {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--esp-5);
-  padding: var(--esp-5) var(--esp-8);
+  gap: var(--esp-4);
+  padding: var(--esp-4) var(--esp-panel);
   border-bottom: var(--borde);
 }
 
@@ -254,27 +290,15 @@ a:hover {
   color: var(--color-texto);
 }
 
-.barra__enlace {
-  font-size: 13px;
-  color: var(--color-texto);
-}
-
 /* Franja de marca de la pantalla de inicio de sesión: fondo de tinta, con el
    símbolo, el nombre y el lema. Ocupa el lugar de la barra. */
 .marca {
   display: flex;
   align-items: center;
   gap: var(--esp-6);
-  padding: var(--esp-8) 40px;
+  padding: var(--esp-6) var(--esp-panel);
   background: var(--color-tinta);
   color: var(--color-sobre-tinta);
-}
-
-.marca__simbolo {
-  font-family: var(--fuente-mono);
-  font-size: var(--tam-simbolo);
-  font-weight: 700;
-  line-height: 1;
 }
 
 .marca__nombre {
@@ -282,7 +306,7 @@ a:hover {
   font-family: var(--fuente-mono);
   font-size: var(--tam-nombre-marca);
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.2;
 }
 
 .marca__lema {
@@ -340,7 +364,7 @@ a:hover {
 .formulario {
   display: flex;
   flex-direction: column;
-  gap: var(--esp-6);
+  gap: var(--esp-5);
   width: 100%;
   max-width: var(--ancho-formulario);
 }
@@ -399,8 +423,12 @@ textarea.campo__entrada {
 /* Dos campos lado a lado (clave y repetir clave) */
 .campos-en-fila {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   gap: var(--esp-5);
+}
+
+.campos-en-fila > * {
+  min-width: 0;
 }
 
 /* Foto de perfil: círculo de adorno + etiqueta y selector de archivo.
@@ -486,7 +514,10 @@ textarea.campo__entrada {
   display: flex;
   flex-wrap: wrap;
   gap: var(--esp-4);
+  width: 100%;
   max-width: var(--ancho-formulario-ancho);
+  margin-right: auto;   /* centrada: mismos márgenes a izquierda y derecha */
+  margin-left: auto;
 }
 
 .busqueda .campo__entrada {
@@ -541,6 +572,33 @@ textarea.campo__entrada {
   color: var(--color-tinta);
 }
 
+/* Botón de realce: relleno de un tono propio, distinto del contorno del secundario y de la
+   tinta del primario. Lo usa "Buscar usuarios" en la barra. */
+.boton--realce {
+  background: var(--color-realce);
+  border-color: var(--color-realce);
+  color: var(--color-tinta);
+}
+
+.boton--realce:hover {
+  background: var(--color-borde);
+  border-color: var(--color-borde);
+  color: var(--color-tinta);
+}
+
+/* Lupa antes del texto. Es una imagen de fondo (la misma de los estados vacíos). */
+.boton--lupa {
+  gap: var(--esp-3);
+}
+
+.boton--lupa::before {
+  content: "";
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  background: var(--img-lupa) center / contain no-repeat;
+}
+
 .boton--mediano {
   padding: 10px var(--esp-7);
   font-size: var(--tam-boton-mediano);
@@ -592,7 +650,7 @@ textarea.campo__entrada {
 .lista {
   display: flex;
   flex-direction: column;
-  gap: var(--esp-5);
+  gap: var(--esp-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -661,6 +719,13 @@ textarea.campo__entrada {
   margin-top: var(--esp-2);
 }
 
+/* Variante de la lista para los resultados de búsqueda: en pantallas anchas las
+   tarjetas se reparten en columnas en lugar de estirarse a lo ancho. */
+.lista--cuadricula {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+}
+
 /* Tarjeta de resultado de búsqueda: avatar, nombres y botón a la derecha */
 .tarjeta--resultado {
   flex-wrap: wrap;
@@ -697,7 +762,7 @@ textarea.campo__entrada {
   display: flex;
   flex-direction: column;
   gap: var(--esp-3);
-  padding: var(--esp-5) var(--esp-8) 0;
+  padding: var(--esp-5) var(--esp-panel) 0;
 }
 
 .aviso {
@@ -753,7 +818,8 @@ textarea.campo__entrada {
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  padding: var(--esp-7);
+  min-height: 100dvh;
+  padding: var(--esp-pagina);
 }
 
 .dialogo {
@@ -762,9 +828,187 @@ textarea.campo__entrada {
   gap: var(--esp-5);
   width: 100%;
   max-width: var(--ancho-dialogo);
-  padding: var(--esp-8);
+  padding: clamp(20px, 4vw, var(--esp-8));
   background: var(--color-superficie);
   border: var(--borde);
   border-radius: var(--radio);
   box-shadow: var(--sombra);
+}
+
+
+/* 11. Adaptación a pantallas (responsive) ----------------------------------- */
+/* Se escribe de lo general a lo particular. Los puntos de corte son:
+     960px   desde acá el tablón se reparte en dos columnas
+     720px   y menos: tablet vertical y celular (menos relleno, campos de 16px)
+     480px   y menos: celular (los botones de un formulario se apilan)
+   Más el tipo de puntero: con pantalla táctil los botones son más altos. */
+
+@media (min-width: 960px) {
+  .tablon {
+    grid-template-columns: minmax(320px, var(--ancho-columna-redactor)) minmax(0, 1fr);
+  }
+
+  .tablon > .seccion + .seccion {
+    border-top: none;
+    border-left: var(--borde);
+  }
+
+  /* La columna de redactar se queda a la vista mientras se recorre la lista. */
+  .seccion--redactor {
+    position: sticky;
+    top: var(--esp-pagina);
+    align-self: start;
+    /* El cuadro para redactar se extiende hacia abajo hasta el pie de la ventana. */
+    height: calc(100vh - 2 * var(--esp-pagina) - var(--alto-barra) - 2px);
+    height: calc(100dvh - 2 * var(--esp-pagina) - var(--alto-barra) - 2px);
+    min-height: 22rem;
+  }
+
+  .seccion--redactor > form,
+  .seccion--redactor .campo,
+  .seccion--redactor .redactor {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .seccion--redactor .redactor__texto {
+    flex: 1 1 0;
+    min-height: 7em;
+  }
+}
+
+/* Pantallas sin sesión (inicio de sesión y registro) en pantallas anchas: el panel se
+   reparte en dos columnas, la marca a la izquierda y el formulario a la derecha, en vez
+   de una franja arriba y un formulario chico perdido en el medio. Se detecta con :has();
+   si el navegador no lo conoce, queda la versión apilada de siempre. */
+@media (min-width: 1024px) {
+  .panel:has(> .marca) {
+    display: grid;
+    grid-template-columns: minmax(300px, 36%) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .panel:has(> .marca) > .marca {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--esp-4);
+    padding: var(--esp-panel);
+  }
+
+  /* "#MiBlog" grande en la columna de marca */
+  .panel:has(> .marca) .marca__nombre {
+    font-size: clamp(40px, 5vw, 96px);
+    line-height: 1.1;
+  }
+
+  .panel:has(> .marca) > .avisos {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .panel:has(> .marca) > .panel__cuerpo {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 720px) {
+  .panel__cuerpo {
+    padding-top: var(--esp-6);
+    padding-bottom: var(--esp-6);
+  }
+
+  .seccion {
+    padding-top: var(--esp-4);
+    padding-bottom: var(--esp-4);
+  }
+
+  /* 16px: con menos, Safari en iPhone hace zoom solo al tocar el campo. */
+  .campo__entrada,
+  .redactor__texto {
+    font-size: 16px;
+  }
+
+  .marca {
+    gap: var(--esp-5);
+  }
+
+  /* Barra en celular: el nombre empuja "Buscar usuarios" a la derecha y
+     "Cerrar sesión" baja a su propia línea, a todo el ancho (fácil de tocar). */
+  .barra__menu {
+    width: 100%;
+  }
+
+  .barra__usuario {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .barra__menu .boton--secundario {
+    flex: 1 1 100%;
+  }
+
+  .tarjeta {
+    gap: var(--esp-4);
+    padding: var(--esp-4) var(--esp-5);
+  }
+
+  .tarjeta__original {
+    gap: var(--esp-4);
+    padding: var(--esp-3) var(--esp-4);
+  }
+
+  /* Un botón de la tarjeta de resultado baja a su propia línea, alineado a la derecha. */
+  .tarjeta--resultado > form,
+  .tarjeta--resultado > .boton {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .acciones > .boton,
+  .acciones > button {
+    flex: 1 1 100%;
+  }
+
+  .busqueda .campo__entrada {
+    min-width: 100%;
+  }
+
+  .busqueda .boton {
+    flex: 1 1 100%;
+  }
+}
+
+/* En celulares muy angostos, "Buscar usuarios" queda como una lupa sola. El texto sigue
+   en el HTML para los lectores de pantalla. */
+@media (max-width: 380px) {
+  .boton--lupa {
+    padding-right: var(--esp-5);
+    padding-left: var(--esp-5);
+  }
+
+  .boton--lupa .boton__texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media (pointer: coarse) {
+  .boton {
+    min-height: 44px;
+  }
+
+  .boton--chico {
+    min-height: 40px;
+  }
 }

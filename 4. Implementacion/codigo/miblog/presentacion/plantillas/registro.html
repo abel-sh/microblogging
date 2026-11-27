@@ -15,27 +15,31 @@
   <form class="formulario formulario--ancho" method="post" action="/registro"
         enctype="multipart/form-data" novalidate>
 
-    <div class="campo">
-      <label class="campo__etiqueta" for="nombre_usuario">Nombre de usuario</label>
-      {# Los textos de ayuda "Hasta 15" y "Mínimo 8" copian los límites del rnf 1.1. #}
-      <input class="campo__entrada" id="nombre_usuario" name="nombre_usuario" type="text"
-             value="{{ valores.get('nombre_usuario', '') }}" placeholder="Hasta 15 caracteres"
-             autocomplete="username">
-      {# Lo que se puede escribir copia la regla de ControlRegistro (ca 1.1) y es lo que una mención reconoce. #}
-      <p class="texto texto--chico">Letras, números y guion bajo. Puntos y guiones, solo en el medio.</p>
-      {% if errores.get('nombre_usuario') %}
-        <span class="campo__mensaje">{{ errores['nombre_usuario'] }}</span>
-      {% endif %}
-    </div>
+    {# Nombre de usuario y correo comparten fila cuando hay lugar; en pantallas angostas se apilan. #}
+    <div class="campos-en-fila">
+      <div class="campo">
+        <label class="campo__etiqueta" for="nombre_usuario">Nombre de usuario</label>
+        {# Los textos de ayuda "Hasta 15" y "Mínimo 8" copian los límites del rnf 1.1. #}
+        <input class="campo__entrada" id="nombre_usuario" name="nombre_usuario" type="text"
+               value="{{ valores.get('nombre_usuario', '') }}" placeholder="Hasta 15 caracteres"
+               autocomplete="username">
+        {# Lo que se puede escribir copia la regla de ControlRegistro (ca 1.1) y es lo que una mención reconoce. #}
+        <p class="texto texto--chico">Letras, números y guion bajo. Puntos y guiones, solo en el medio.</p>
+        {% if errores.get('nombre_usuario') %}
+          <span class="campo__mensaje">{{ errores['nombre_usuario'] }}</span>
+        {% endif %}
+      </div>
 
-    <div class="campo">
-      <label class="campo__etiqueta" for="email">Correo electrónico</label>
-      <input class="campo__entrada" id="email" name="email" type="email"
-             value="{{ valores.get('email', '') }}" placeholder="nombre@empresa.com"
-             autocomplete="email">
-      {% if errores.get('email') %}
-        <span class="campo__mensaje">{{ errores['email'] }}</span>
-      {% endif %}
+      <div class="campo">
+        <label class="campo__etiqueta" for="email">Correo electrónico</label>
+        <input class="campo__entrada" id="email" name="email" type="email"
+               value="{{ valores.get('email', '') }}" placeholder="nombre@empresa.com"
+               autocomplete="email">
+        {% if errores.get('email') %}
+          <span class="campo__mensaje">{{ errores['email'] }}</span>
+        {% endif %}
+      </div>
+
     </div>
 
     <div class="campos-en-fila">
